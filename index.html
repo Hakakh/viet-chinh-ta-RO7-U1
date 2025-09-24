@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spelling Game: Night Sky</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* New Night Sky theme */
+            --primary-color: #82B1FF; /* Light Blue */
+            --primary-dark: #448AFF;
+            --accent-color: #FFD180; /* Light Orange */
+            --secondary-color: #EA80FC; /* Light Purple */
+            --background-gradient: linear-gradient(135deg, #283593 0%, #1A237E 100%); /* Indigo gradient */
+            --container-bg: rgba(26, 35, 126, 0.6);
+            --text-color: #E8EAF6; /* Light text */
+            --light-text: #BDBDBD;
+            --success-color: #A5D6A7; /* Light Green */
+            --error-color: #EF9A9A; /* Light Red */
+            --border-color: rgba(140, 158, 255, 0.3);
+            --light-bg-highlight: rgba(255, 255, 255, 0.1);
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Quicksand', sans-serif;
+            background: var(--background-gradient);
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            overflow: hidden;
+            color: var(--text-color);
+        }
+        #effect-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        #game-container {
+            text-align: center;
+            background: var(--container-bg);
+            backdrop-filter: blur(10px);
+            padding: 25px 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 680px;
+            position: relative;
+            border: 1px solid var(--border-color);
+            z-index: 1;
+        }
+        h1 {
+            font-size: clamp(32px, 7vw, 48px);
+            margin-bottom: 10px;
+            color: #fff;
+            font-weight: 700;
+            text-shadow: 0 0 10px var(--accent-color);
+        }
+        p {
+            font-size: clamp(16px, 4.2vw, 18px);
+            line-height: 1.6;
+            margin-top: 0;
+        }
+        #vietnamese-translation {
+            font-size: clamp(18px, 5vw, 22px);
+            font-weight: 700;
+            color: #fff;
+            margin: 20px 0 10px 0;
+            padding: 10px 15px;
+            background-color: var(--light-bg-highlight);
+            border-radius: 12px;
+            min-height: 30px;
+            user-select: none;
+        }
+        input[type="text"] {
+            padding: 14px 20px;
+            font-size: clamp(16px, 4.5vw, 18px);
+            width: 100%;
+            max-width: 500px;
+            margin: 20px 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            background-color: rgba(0,0,0,0.2);
+            color: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input[type="text"]::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(130, 177, 255, 0.5);
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: clamp(15px, 4.2vw, 17px);
+            cursor: pointer;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+        }
+        .btn-play { background-color: var(--secondary-color); }
+        .btn-play:hover:not(:disabled) { background-color: #d05ce3; transform: translateY(-2px); }
+
+        .btn-check { background-color: var(--primary-color); }
+        .btn-check:hover:not(:disabled) { background-color: var(--primary-dark); transform: translateY(-2px); }
+        
+        .btn-hint { background-color: var(--accent-color); color: #333; }
+        .btn-hint:hover:not(:disabled) { background-color: #FFB74D; transform: translateY(-2px); }
+        
+        .btn-reset { background-color: var(--light-text); }
+        .btn-reset:hover:not(:disabled) { background-color: #9E9E9E; transform: translateY(-2px); }
+
+        button:disabled {
+            background-color: rgba(255,255,255,0.2);
+            cursor: not-allowed;
+            transform: none;
+        }
+        #hint {
+            color: #fff;
+            font-style: italic;
+            font-weight: 600;
+            margin-top: 15px;
+            font-size: clamp(14px, 3.8vw, 16px);
+            user-select: none;
+            line-height: 1.5;
+            min-height: 22px;
+        }
+        .progress-display {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: var(--light-bg-highlight);
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-top: 20px;
+        }
+        .progress-display p {
+            font-size: clamp(18px, 4.5vw, 20px);
+            font-weight: 700;
+            color: var(--text-color);
+            margin: 0;
+        }
+        #result {
+            font-size: clamp(16px, 4.2vw, 19px);
+            font-weight: 600;
+            margin-top: 15px;
+            min-height: 27px;
+        }
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #fff, 0 0 20px #fff;
+            will-change: transform, opacity;
+            animation: shooting-star 2s ease-in forwards;
+        }
+        @keyframes shooting-star {
+            from { opacity: 1; }
+            to { transform: translateX(var(--x-end)) translateY(var(--y-end)); opacity: 0; }
+        }
+        .modal {
+            display: none; position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; background-color: rgba(0,0,0,0.7); align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background-color: #1A237E; color: #fff; margin: auto; padding: 20px; border: 1px solid var(--border-color);
+            width: 90%; max-width: 600px; border-radius: 16px; max-height: 80vh; overflow-y: auto;
+        }
+        .modal-content h2 { color: var(--primary-color); }
+        .modal-content ul { list-style: none; padding: 0; }
+        .modal-content li { background: var(--light-bg-highlight); border-radius: 8px; padding: 10px; margin-bottom: 10px; text-align: left; }
+        .modal-content li strong { color: var(--text-color); }
+        .close-button { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="effect-container"></div>
+    <div id="game-container">
+        <h1>Welcome to Night Sky!</h1>
+        <p>Please enter your name to start.</p>
+        <input type="text" id="playerNameInput" placeholder="Your Name">
+        <button class="btn-check" onclick="submitName()">Start Game</button>
+    </div>
+
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeReviewModal()">&times;</span>
+            <h2>Xem lại lỗi sai</h2>
+            <ul id="mistakeList"></ul>
+        </div>
+    </div>
+
+    <script>
+        const sentences = [
+            { en: "She is of medium height.", vi: "Cô ấy có chiều cao trung bình." },
+            { en: "Her hair is wavy.", vi: "Tóc cô ấy gợn sóng." },
+            { en: "She wears high heels.", vi: "Cô ấy mang giày cao gót." },
+            { en: "Let's take a break.", vi: "Chúng ta hãy nghỉ ngơi một chút." },
+            { en: "I have to do my homework.", vi: "Tôi phải làm bài tập về nhà." },
+            { en: "My hobbies are reading and drawing.", vi: "Sở thích của tôi là đọc sách và vẽ." },
+            { en: "This singer is famous.", vi: "Ca sĩ này nổi tiếng." },
+            { en: "I enjoy playing games.", vi: "Tôi thích chơi game." },
+            { en: "She lives in a flat.", vi: "Cô ấy sống trong một căn hộ." },
+            { en: "We must respect others.", vi: "Chúng ta phải tôn trọng người khác." },
+            { en: "They argue a lot.", vi: "Họ cãi nhau rất nhiều." },
+            { en: "Don’t worry, be happy.", vi: "Đừng lo lắng, hãy vui vẻ." },
+            { en: "I think about my future.", vi: "Tôi nghĩ về tương lai của mình." },
+            { en: "I like this TV series.", vi: "Tôi thích bộ phim truyền hình này." },
+            { en: "This book is boring.", vi: "Quyển sách này thật nhàm chán." },
+            { en: "She reads magazines.", vi: "Cô ấy đọc tạp chí." },
+            { en: "We go to the beach on Sundays.", vi: "Chúng tôi đi biển vào các ngày Chủ nhật." },
+            { en: "We eat dinner at 7 p.m.", vi: "Chúng tôi ăn tối lúc 7 giờ tối." },
+            { en: "I exercise every day.", vi: "Tôi tập thể dục mỗi ngày." },
+            { en: "He is selfish.", vi: "Anh ấy ích kỷ." },
+            { en: "She is cheerful today.", vi: "Hôm nay cô ấy rất vui vẻ." },
+            { en: "Be honest with me.", vi: "Hãy thành thật với tôi." },
+            { en: "We visited monuments.", vi: "Chúng tôi đã đến thăm các di tích." },
+            { en: "She smiles a lot.", vi: "Cô ấy cười rất nhiều." },
+            { en: "He has a mustache.", vi: "Anh ấy có ria mép." },
+            { en: "She is slim.", vi: "Cô ấy mảnh mai." },
+            { en: "This movie is funny.", vi: "Bộ phim này hài hước." },
+            { en: "The book is thin.", vi: "Quyển sách này mỏng." },
+            { en: "He is tall.", vi: "Anh ấy cao." },
+            { en: "We watch TV tonight.", vi: "Tối nay chúng tôi xem TV." },
+            { en: "I like lemonade.", vi: "Tôi thích nước chanh." },
+            { en: "The sun is bright today.", vi: "Hôm nay trời nắng đẹp." },
+            { en: "The performance was good.", vi: "Buổi biểu diễn rất hay." },
+            { en: "I need to check my schedule.", vi: "Tôi cần kiểm tra lịch trình của mình." },
+            { en: "The journey was long.", vi: "Chuyến đi thật dài." },
+            { en: "She is friendly.", vi: "Cô ấy thân thiện." },
+            { en: "He gave me a thumbs-up.", vi: "Anh ấy giơ ngón tay cái tán thành tôi." },
+            { en: "She gave me a hug.", vi: "Cô ấy đã ôm tôi." },
+            { en: "We shake hands.", vi: "Chúng tôi bắt tay nhau." },
+            { en: "I will tell you a secret.", vi: "Tôi sẽ cho bạn biết một bí mật." },
+            { en: "There is a rainbow.", vi: "Có một chiếc cầu vồng." },
+            { en: "What will you wear?", vi: "Bạn sẽ mặc gì?" },
+            { en: "I will finish soon.", vi: "Tôi sẽ sớm hoàn thành." },
+            { en: "Her shirt is indigo.", vi: "Áo của cô ấy màu chàm." },
+            { en: "He uses a wheelchair.", vi: "Anh ấy sử dụng xe lăn." },
+            { en: "I have to do schoolwork.", vi: "Tôi phải làm bài tập ở trường." },
+            { en: "Violet is my favorite color.", vi: "Màu tím là màu yêu thích của tôi." },
+            { en: "The sky is blue.", vi: "Bầu trời màu xanh." },
+            { en: "I usually play soccer.", vi: "Tôi thường chơi bóng đá." },
+            { en: "He is impatient today.", vi: "Hôm nay anh ấy thiếu kiên nhẫn." },
+            { en: "She is generous.", vi: "Cô ấy hào phóng." }
+        ];
+        let playerName = '';
+        let incorrectAnswers = [];
+        let currentSentenceIndex = 0;
+        let completedCount = 0;
+        let isPlaying = false;
+        let autoPlayInterval;
+        let wrongAttempts = 0;
+        const TOTAL_SENTENCES = sentences.length;
+
+        function showShootingStarsEffect() {
+            const container = document.getElementById('effect-container');
+            for (let i = 0; i < 15; i++) {
+                const star = document.createElement('div');
+                star.className = 'particle';
+                container.appendChild(star);
+
+                const startX = Math.random() * window.innerWidth;
+                const startY = -20;
+                const angle = Math.random() * 40 + 70; // Angle between 70 and 110 degrees
+                const distance = window.innerHeight + 50;
+                
+                const endX = distance * Math.cos(angle * Math.PI / 180);
+                const endY = distance * Math.sin(angle * Math.PI / 180);
+
+                star.style.left = `${startX}px`;
+                star.style.top = `${startY}px`;
+                star.style.setProperty('--x-end', `${endX}px`);
+                star.style.setProperty('--y-end', `${endY}px`);
+
+                star.addEventListener('animationend', () => {
+                    star.remove();
+                });
+            }
+        }
+
+        function playSentence() {
+            if (!isPlaying && sentences[currentSentenceIndex]) {
+                isPlaying = true;
+                const utterance = new SpeechSynthesisUtterance(sentences[currentSentenceIndex].en);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                utterance.onend = () => { isPlaying = false; };
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function startAutoPlay() {
+            if (autoPlayInterval) clearInterval(autoPlayInterval);
+            autoPlayInterval = setInterval(() => { if (!isPlaying) playSentence(); }, 5000);
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) clearInterval(autoPlayInterval);
+        }
+
+        function checkAnswer() {
+            const checkBtn = document.getElementById('checkBtn');
+            if (checkBtn.disabled) return;
+            const userInput = document.getElementById('userInput').value.trim();
+            const result = document.getElementById('result');
+            const currentSentence = sentences[currentSentenceIndex];
+            const normalizeApostrophes = (str) => str.replace(/[’‘`]/g, "'");
+
+            if (normalizeApostrophes(userInput) === normalizeApostrophes(currentSentence.en)) {
+                stopAutoPlay();
+                checkBtn.disabled = true;
+                document.getElementById('hintBtn').disabled = true;
+                document.getElementById('playSoundBtn').disabled = true;
+                result.textContent = "Chính xác!";
+                result.className = 'correct';
+                showShootingStarsEffect();
+                if (wrongAttempts < 2) {
+                    completedCount++;
+                    document.getElementById('score-counter').textContent = `Điểm: ${completedCount}`;
+                }
+                wrongAttempts = 0;
+                setTimeout(() => {
+                    currentSentenceIndex++;
+                    if (currentSentenceIndex >= TOTAL_SENTENCES) {
+                        let reviewButtonHTML = '';
+                        if (incorrectAnswers.length > 0) {
+                            reviewButtonHTML = `<button class="btn-hint" onclick="showReviewModal()">Xem lại lỗi sai</button>`;
+                        }
+                        document.getElementById('game-container').innerHTML = `<h1>Chúc mừng, ${playerName}!</h1><p>Bạn đã đạt được ${completedCount} trên ${TOTAL_SENTENCES} điểm!</p><div class="button-group"><button class="btn-check" onclick="resetGame()">Chơi lại</button>${reviewButtonHTML}</div>`;
+                    } else {
+                        updateGameScreen();
+                        playSentence();
+                        startAutoPlay();
+                    }
+                }, 2000);
+            } else {
+                wrongAttempts++;
+                result.textContent = `Không đúng, thử lại nhé! (Còn ${3 - wrongAttempts} lần thử)`;
+                result.className = 'incorrect';
+                if (wrongAttempts >= 3) {
+                    stopAutoPlay();
+                    checkBtn.disabled = true;
+                    document.getElementById('hintBtn').disabled = true;
+                    document.getElementById('playSoundBtn').disabled = true;
+                    if (!incorrectAnswers.some(item => item.en === currentSentence.en)) {
+                        incorrectAnswers.push(currentSentence);
+                    }
+                    wrongAttempts = 0;
+                    result.textContent = "Chuyển sang câu tiếp theo...";
+                    setTimeout(() => {
+                        currentSentenceIndex++;
+                        if (currentSentenceIndex >= TOTAL_SENTENCES) {
+                             let reviewButtonHTML = '';
+                            if (incorrectAnswers.length > 0) {
+                                reviewButtonHTML = `<button class="btn-hint" onclick="showReviewModal()">Xem lại lỗi sai</button>`;
+                            }
+                            document.getElementById('game-container').innerHTML = `<h1>Trò chơi kết thúc, ${playerName}!</h1><p>Bạn đã đạt được ${completedCount} trên ${TOTAL_SENTENCES} điểm.</p><div class="button-group"><button class="btn-check" onclick="resetGame()">Chơi lại</button>${reviewButtonHTML}</div>`;
+                        } else {
+                            updateGameScreen();
+                            playSentence();
+                            startAutoPlay();
+                        }
+                    }, 2000);
+                }
+            }
+        }
+
+        function updateGameScreen() {
+            if (document.getElementById('userInput')) {
+                const currentData = sentences[currentSentenceIndex];
+                document.getElementById('userInput').value = '';
+                document.getElementById('vietnamese-translation').textContent = currentData.vi;
+                document.getElementById('hint').textContent = '';
+                document.getElementById('result').textContent = '';
+                document.getElementById('question-counter').textContent = `Câu ${currentSentenceIndex + 1} / ${TOTAL_SENTENCES}`;
+                document.getElementById('score-counter').textContent = `Điểm: ${completedCount}`;
+                const checkBtn = document.getElementById('checkBtn');
+                if (checkBtn) checkBtn.disabled = false;
+                const hintBtn = document.getElementById('hintBtn');
+                if (hintBtn) hintBtn.disabled = false;
+                const playSoundBtn = document.getElementById('playSoundBtn');
+                if (playSoundBtn) playSoundBtn.disabled = false;
+            }
+        }
+
+        function showHint() {
+            document.getElementById('hint').innerHTML = `Gợi ý: ${sentences[currentSentenceIndex].en}`;
+        }
+        
+        function clearHint() {
+            const hintEl = document.getElementById('hint');
+            if(hintEl) {
+                hintEl.innerHTML = '';
+            }
+        }
+
+        function submitName() {
+            const nameInput = document.getElementById('playerNameInput');
+            playerName = nameInput.value.trim();
+            if (playerName) {
+                startGame();
+            } else {
+                alert("Vui lòng nhập tên của bạn!");
+            }
+        }
+
+        function startGame() {
+            wrongAttempts = 0;
+            currentSentenceIndex = 0;
+            completedCount = 0;
+            incorrectAnswers = [];
+            const currentData = sentences[currentSentenceIndex];
+            document.getElementById('game-container').innerHTML = `
+                <h1>Night Sky</h1>
+                <p>Listen and type what you hear.<span class="instruction-vi">Hãy lắng nghe và gõ lại câu bạn nghe được.</span></p>
+                <p id="vietnamese-translation">${currentData.vi}</p>
+                <input type="text" id="userInput" placeholder="Gõ câu trả lời tại đây...">
+                <div class="button-group">
+                    <button id="playSoundBtn" class="btn-play" onclick="playSentence()">&#9658; Nghe lại</button>
+                    <button id="checkBtn" class="btn-check" onclick="checkAnswer()">Kiểm tra</button>
+                    <button id="hintBtn" class="btn-hint" onmousedown="showHint()" onmouseup="clearHint()" ontouchstart="showHint()" ontouchend="clearHint()">Gợi ý</button>
+                    <button id="resetBtn" class="btn-reset" onclick="resetGame()">Chơi lại</button>
+                </div>
+                <div class="progress-display">
+                    <p id="question-counter">Câu ${currentSentenceIndex + 1} / ${TOTAL_SENTENCES}</p>
+                    <p id="score-counter">Điểm: ${completedCount}</p>
+                </div>
+                <p id="hint"></p>
+                <p id="result"></p>
+            `;
+            const userInputEl = document.getElementById('userInput');
+            userInputEl.addEventListener('keypress', handleKeyPress);
+
+            const translationEl = document.getElementById('vietnamese-translation');
+            if (translationEl) {
+                translationEl.addEventListener('copy', (event) => event.preventDefault());
+            }
+
+            playSentence();
+            startAutoPlay();
+        }
+
+        function resetGame() {
+            stopAutoPlay();
+            speechSynthesis.cancel();
+            document.getElementById('game-container').innerHTML = `
+                <h1>Welcome to Night Sky!</h1>
+                <p>Please enter your name to start.</p>
+                <input type="text" id="playerNameInput" placeholder="Your Name" value="${playerName}">
+                <button class="btn-check" onclick="submitName()">Start Game</button>
+            `;
+        }
+        
+        function showReviewModal() {
+            const modal = document.getElementById('reviewModal');
+            const list = document.getElementById('mistakeList');
+            list.innerHTML = '';
+            incorrectAnswers.forEach(item => {
+                const listItem = document.createElement('li');
+                listItem.innerHTML = `<strong>Đúng:</strong> ${item.en}<br><em>${item.vi}</em>`;
+                list.appendChild(listItem);
+            });
+            modal.style.display = 'flex';
+        }
+
+        function closeReviewModal() {
+            document.getElementById('reviewModal').style.display = 'none';
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); 
+                checkAnswer();
+            }
+        }
+    </script>
+</body>
+</html>
